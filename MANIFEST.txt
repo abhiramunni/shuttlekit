@@ -1,0 +1,7 @@
+ShuttleKit manifest
+index.html — the app
+shuttlekit-hero.webp — hero photo
+shuttlekit-flatlay.webp — kit photo
+README.md — overview
+qa-test.js — jsdom QA suite
+Topic docs: SCORING, TENSION, SHUTTLE-SPEED, RESTRING, RACKET, GRIP, SHOES, SERVE, DRILLS, WARMUP, COSTS, FEATHER-VS-NYLON, FAQ, CHANGELOG
