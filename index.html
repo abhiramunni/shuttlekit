@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShuttleKit — Badminton, Scored &amp; Strung Right</title>
+<meta name="description" content="A friendly badminton companion: rally scorer, string tension and shuttle-speed guides, court cost splitter, kit log, drills and rules quiz. No signup, works offline after load.">
+<link rel="icon" href="favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#faf3e7;color:#2b1a12;line-height:1.55}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;margin:.2em 0}
+button,input,select{font:inherit}button{cursor:pointer}
+#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 70% 20%,#e8a33d,#7a3b16 55%,#241109);color:#fff7e8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .6s;padding:24px}
+#intro.gone{opacity:0;pointer-events:none}
+.shuttle{width:92px;height:92px;animation:arc 2.2s ease-in-out infinite}
+@keyframes arc{0%{transform:translate(-90px,50px) rotate(-28deg)}50%{transform:translate(0,-60px) rotate(8deg)}100%{transform:translate(90px,50px) rotate(34deg)}}
+#intro h1{font-size:clamp(44px,9vw,84px);letter-spacing:.02em}
+#intro .sub{opacity:.92;max-width:520px}
+.bar{width:min(340px,80vw);height:6px;background:#ffffff33;border-radius:99px;overflow:hidden;margin:22px}
+.bar i{display:block;height:100%;width:0;background:#ffd98a;animation:fill 3.4s linear forwards}
+@keyframes fill{to{width:100%}}
+.skip{background:#fff7e8;color:#5a2c10;border:0;border-radius:99px;padding:10px 22px;font-weight:800}
+header{position:sticky;top:0;z-index:20;background:#faf3e7e8;backdrop-filter:blur(10px);border-bottom:1px solid #e5d3b8}
+.nav{max-width:1180px;margin:auto;display:flex;gap:16px;align-items:center;padding:12px 18px;flex-wrap:wrap}
+.logo{font-family:Fraunces,serif;font-weight:800;font-size:24px}.logo span{color:#b4551f}
+.nav a{color:#5a3a22;text-decoration:none;font-weight:600;font-size:14px}
+.wrap{max-width:1180px;margin:auto;padding:0 18px 70px}
+.hero{position:relative;border-radius:28px;overflow:hidden;margin-top:18px;min-height:430px;display:flex;align-items:flex-end;color:#fff8ec;box-shadow:0 24px 60px #7a4a1e33}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.5%,1%)}}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,#241109d9)}
+.hero .txt{position:relative;padding:34px;max-width:720px}
+.hero h1{font-size:clamp(38px,6vw,66px)}
+.pill{display:inline-block;background:#ffd98a;color:#5a2c10;font-weight:800;border-radius:99px;padding:5px 13px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.stat{background:#fffaf0;border:1px solid #e8d6ba;border-radius:18px;padding:16px}
+.stat b{font-family:Fraunces,serif;font-size:30px;display:block;color:#9a4a16}.stat small{color:#7a5c42;font-weight:600}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+.rail{position:sticky;top:76px;background:#2b1a12;color:#fff3df;border-radius:24px;padding:22px;box-shadow:0 18px 44px #5a341433}
+.rail h2{color:#ffd98a}.rail .hint{color:#e8cfa9;font-size:14px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;margin:16px 0}
+.score b{font-family:Fraunces,serif;font-size:64px;line-height:1}
+.score .vs{color:#e8a33d;font-weight:800}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px}.names input{width:100%;border-radius:10px;border:1px solid #6b4a2f;background:#3a2417;color:#fff3df;padding:9px}
+.rally{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.rally button{border:0;border-radius:16px;padding:16px 8px;font-weight:800;background:linear-gradient(135deg,#e8a33d,#c05a2e);color:#fff;transition:transform .15s}
+.rally button:active{transform:scale(.96)}
+.ghost{background:transparent;color:#ffd98a;border:1px solid #8a6238;border-radius:12px;padding:9px 14px;font-weight:700}
+.rail .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#serveLine,#gameLine{font-weight:700;color:#ffd98a;min-height:1.4em}
+section.card{background:#fffaf0;border:1px solid #e8d6ba;border-radius:24px;padding:26px;margin-bottom:18px;box-shadow:0 10px 30px #7a4a1e14}
+.eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:12px;font-weight:800;color:#b4551f}
+.help{color:#7a5c42;max-width:68ch}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label{font-weight:700;font-size:14px;display:block;margin:10px 0 4px}
+input[type=number],input[type=text],input[type=date],select{width:100%;padding:11px;border:1px solid #d9c29c;border-radius:12px;background:#fff;color:#2b1a12}
+input[type=range]{width:100%;accent-color:#c05a2e}
+.out{background:linear-gradient(135deg,#fff3da,#ffe4bd);border:1px solid #ecc98f;border-radius:18px;padding:18px}
+.out b.big{font-family:Fraunces,serif;font-size:40px;color:#9a4a16;display:block}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid #d9b57f;background:#fff;border-radius:99px;padding:8px 15px;font-weight:700}
+.chip.on{background:#9a4a16;color:#fff;border-color:#9a4a16}
+.btn{background:#9a4a16;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800}
+.btn.light{background:#fff;color:#9a4a16;border:1px solid #d9b57f}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid #efdfc4;text-align:left}
+.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #efdfc4}
+.item small{color:#7a5c42;display:block}
+.del{background:none;border:0;color:#b03a1e;font-weight:800}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #efdfc4}
+.check input{width:20px;height:20px;accent-color:#b4551f;margin-top:2px}
+.ring{height:12px;background:#f0e0c2;border-radius:99px;overflow:hidden}.ring i{display:block;height:100%;background:linear-gradient(90deg,#e8a33d,#c05a2e);transition:width .4s}
+details{border-bottom:1px solid #efdfc4;padding:12px 0}summary{font-weight:800;cursor:pointer}
+.drill{background:#fff;border:1px solid #e8d6ba;border-radius:16px;padding:16px;text-align:left;width:100%}
+.drill.on{border-color:#c05a2e;box-shadow:0 0 0 3px #f3d3ae}
+.timer{font-family:Fraunces,serif;font-size:64px;color:#9a4a16;text-align:center}
+.photo{width:100%;border-radius:20px;object-fit:cover;max-height:340px;animation:kb 16s ease-in-out infinite alternate}
+#coach{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:40;background:#2b1a12;color:#fff3df;border-radius:18px;padding:18px 20px;max-width:min(520px,92vw);box-shadow:0 20px 50px #0006}
+#coach button{background:#e8a33d;border:0;border-radius:10px;padding:9px 16px;font-weight:800;margin-top:10px}
+footer{color:#7a5c42;text-align:center;padding:30px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.rail{position:static}.stats{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+<svg class="shuttle" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 62 L22 14 L38 8 L50 48 L62 8 L78 14 Z" fill="#fff7e8" opacity=".92"/><path d="M50 62 L34 20 M50 62 L50 14 M50 62 L66 20" stroke="#c98a3d" stroke-width="3"/><path d="M32 66 Q50 52 68 66 Q66 86 50 88 Q34 86 32 66Z" fill="#ffd98a"/></svg>
+<h1>ShuttleKit</h1><p class="sub">Badminton, scored and strung right — the rally, the racket and the court bill, all in one calm place.</p>
+<div class="bar"><i></i></div><button class="skip" id="skipBtn">Tap to skip</button>
+</div>
+
+<header><nav class="nav"><div class="logo">Shuttle<span>Kit</span></div>
+<a href="#lab">Racket lab</a><a href="#shuttle">Shuttle speed</a><a href="#split">Court split</a><a href="#kit">Kit bag</a><a href="#drills">Drills</a><a href="#quiz">Rules quiz</a><a href="#guides">Guides</a></nav></header>
+
+<main class="wrap">
+<div class="hero"><img src="shuttlekit-hero.webp" alt="A racket and shuttlecock resting on a bench in a golden-lit badminton hall" onerror="this.style.display='none'">
+<div class="shade"></div><div class="txt"><span class="pill">No signup · saves on this device</span>
+<h1>Every rally counts. So does the string tension.</h1>
+<p>Score a proper best-of-three, pick a tension your arm will thank you for, choose the right shuttle speed for your hall, and split the court bill without the awkward maths.</p></div></div>
+
+<div class="stats">
+<div class="stat"><b id="statMatches">0</b><small>matches logged</small></div>
+<div class="stat"><b id="statWins">0</b><small>wins for Player A</small></div>
+<div class="stat"><b id="statKit">₹0</b><small>kit bag value</small></div>
+<div class="stat"><b id="statRounds">0</b><small>drill rounds done</small></div>
+</div>
+
+<div class="layout">
+<aside class="rail" id="scorer">
+<div class="eyebrow" style="color:#e8a33d">Match scorer</div>
+<h2>Best of three, to 21</h2>
+<p class="hint">Tap the player who won the rally. Win by 2, capped at 30 — just like the real rules. The rally winner serves next.</p>
+<div class="names"><input id="nameA" type="text" value="You" aria-label="Player A name"><input id="nameB" type="text" value="Partner" aria-label="Player B name"></div>
+<div class="score"><div><b id="scoreA">0</b><div id="labelA">You</div></div><div class="vs">—</div><div><b id="scoreB">0</b><div id="labelB">Partner</div></div></div>
+<p id="gameLine">Game 1 · games 0–0</p><p id="serveLine">Serve: You</p>
+<div class="rally"><button id="pointA">Point · <span id="btnA">You</span></button><button id="pointB">Point · <span id="btnB">Partner</span></button></div>
+<div class="row"><button class="ghost" id="undoBtn">Undo rally</button><button class="ghost" id="resetMatch">New match</button><button class="ghost" id="logMatch">Log result</button></div>
+<p class="hint" id="matchMsg"></p>
+<h3 style="color:#ffd98a">Recent results</h3><div id="history"></div>
+</aside>
+
+<div>
+<section class="card" id="lab"><div class="eyebrow">Racket lab</div><h2>String tension, without the guesswork</h2>
+<p class="help">Lower tension = more trampoline power and a kinder arm. Higher tension = crisper control, but you must generate the power yourself. Pick honestly — most club players string too tight.</p>
+<label>Your level</label><div class="chips" id="levelChips">
+<button class="chip" data-level="beginner">Beginner</button><button class="chip on" data-level="intermediate">Intermediate</button><button class="chip" data-level="advanced">Advanced</button><button class="chip" data-level="pro">Pro / state</button></div>
+<label>Your style</label><div class="chips" id="styleChips">
+<button class="chip" data-style="power">Power</button><button class="chip on" data-style="balanced">Balanced</button><button class="chip" data-style="control">Control</button></div>
+<div class="grid2"><div>
+<label for="frameMax">Highest tension printed on your frame (lbs)</label><input id="frameMax" type="number" value="30" min="18" max="40">
+<label for="sessions">Sessions per week</label><input id="sessions" type="number" value="3" min="1" max="7">
+<label for="lastStrung">Last restrung on</label><input id="lastStrung" type="date">
+</div><div class="out"><small>Ask your stringer for</small><b class="big" id="tensionOut">24 lbs</b><span id="tensionRange">Sweet range 23–25 lbs</span>
+<p id="tensionNote"></p><p id="restringOut"></p></div></div>
+<div class="grid3" style="margin-top:14px">
+<div class="out"><small>Racket weight</small><b class="big" id="weightOut" style="font-size:28px">4U · 80–84 g</b><span id="weightNote"></span></div>
+<div class="out"><small>Balance</small><b class="big" id="balanceOut" style="font-size:28px">Even</b><span id="balanceNote"></span></div>
+<div class="out"><small>Grip</small><b class="big" style="font-size:28px">G5 + overgrip</b><span>Most hands suit G5. Add one overgrip; two makes the handle feel dead.</span></div>
+</div></section>
+
+<section class="card" id="shuttle"><div class="eyebrow">Shuttle speed</div><h2>Why the shuttle flies long in summer</h2>
+<p class="help">Warm, thin air lets a feather shuttle fly faster and farther, so you drop to a slower speed number. Cold air at sea level needs a faster one. This is a starting point — always do the underarm clear test to the back tramlines.</p>
+<div class="grid2"><div>
+<label for="temp">Hall temperature: <span id="tempVal">24</span>°C</label><input id="temp" type="range" min="4" max="40" value="24">
+<label for="alt">Altitude: <span id="altVal">920</span> m</label><input id="alt" type="range" min="0" max="2400" step="20" value="920">
+<div class="chips"><button class="chip" data-city="Bengaluru" data-t="24" data-a="920">Bengaluru</button><button class="chip" data-city="Kochi" data-t="31" data-a="10">Kochi</button><button class="chip" data-city="Delhi winter" data-t="10" data-a="220">Delhi winter</button><button class="chip" data-city="Ooty" data-t="16" data-a="2240">Ooty</button></div>
+</div><div class="out"><small>Buy speed</small><b class="big" id="speedOut">76</b><span id="speedNote"></span></div></div>
+<table><tr><th>Speed</th><th>Suits</th></tr>
+<tr><td>75</td><td>Hot halls, high altitude</td></tr><tr><td>76</td><td>Warm or elevated — most Indian indoor courts</td></tr>
+<tr><td>77</td><td>Mild weather near sea level</td></tr><tr><td>78–79</td><td>Cold halls at sea level</td></tr></table>
+</section>
+
+<section class="card" id="split"><div class="eyebrow">Court split</div><h2>The bill, split fairly</h2>
+<p class="help">Court hire plus the shuttles you actually used. Per-person is rounded up to the nearest rupee so nobody is short.</p>
+<div class="grid2"><div>
+<label for="courtRate">Court price per hour (₹)</label><input id="courtRate" type="number" value="600" min="0">
+<label for="hours">Hours booked</label><input id="hours" type="number" value="2" min="0" step="0.5">
+<label for="players">Players sharing</label><input id="players" type="number" value="6" min="1">
+<label for="shuttlesUsed">Feather shuttles used</label><input id="shuttlesUsed" type="number" value="4" min="0">
+<label for="tubePrice">Price of a tube of 12 (₹)</label><input id="tubePrice" type="number" value="1200" min="0">
+</div><div class="out"><small>Each player pays</small><b class="big" id="perHead">₹267</b>
+<p id="splitDetail"></p><button class="btn" id="copySplit">Copy split message</button> <span id="copyMsg"></span></div></div>
+</section>
+
+<section class="card" id="kit"><div class="eyebrow">Kit bag</div><h2>What is in the bag, and what it cost</h2>
+<img class="photo" src="shuttlekit-flatlay.webp" alt="Racket, shuttlecocks, court shoes and a notebook laid out on ivory linen" onerror="this.style.display='none'">
+<div id="kitList" style="margin-top:14px"></div>
+<p><strong>Total: <span id="kitTotal">₹0</span></strong> · <span id="kitCount"></span></p>
+<div class="grid3"><div><label for="kitName">Item</label><input id="kitName" type="text" placeholder="e.g. Overgrips (3-pack)"></div>
+<div><label for="kitPrice">Price (₹)</label><input id="kitPrice" type="number" min="0" placeholder="299"></div>
+<div><label>&nbsp;</label><button class="btn" id="addKit" style="width:100%">Add to bag</button></div></div>
+<p class="help">Sample items are marked. Remove them once your real bag is in.</p>
+<button class="btn light" id="removeSamples">Remove samples</button>
+</section>
+
+<section class="card" id="drills"><div class="eyebrow">Footwork drills</div><h2>One honest minute</h2>
+<p class="help">Pick a drill, start the minute, move like you mean it. Rounds are saved on this device.</p>
+<div class="grid3" id="drillGrid"></div>
+<div class="timer" id="timerOut">1:00</div>
+<p style="text-align:center"><strong id="drillName">Six-corner shadow</strong> · rounds done: <span id="roundsOut">0</span></p>
+<p style="text-align:center"><button class="btn" id="timerBtn">Start minute</button> <button class="btn light" id="timerReset">Reset</button></p>
+</section>
+
+<section class="card" id="checklist"><div class="eyebrow">Match day</div><h2>Before you leave home</h2>
+<div class="ring"><i id="checkBar" style="width:0%"></i></div><p id="checkMsg" class="help"></p><div id="checkList"></div>
+</section>
+
+<section class="card" id="quiz"><div class="eyebrow">Rules quiz</div><h2>Six questions every club player argues about</h2>
+<p class="help" id="quizScore">Best score saved on this device.</p><div id="quizBox"></div>
+<button class="btn" id="quizNext">Start quiz</button>
+</section>
+
+<section class="card" id="guides"><div class="eyebrow">Plain-words guides</div><h2>Good to know</h2>
+<details><summary>Feather or nylon shuttles?</summary><p>Feathers fly true and tumble beautifully at the net, but a tube costs real money and lasts a few hard games. Nylon lasts for weeks and suits outdoor or beginner play, though it flies faster off the racket and feels different on slices. Most indoor clubs in India play feather; carry one nylon tube for warm-ups and rough days.</p></details>
+<details><summary>When should I restring?</summary><p>A handy rule: restring as many times a year as you play sessions a week. Three sessions a week means about every four months. If the strings feel dead, move around a lot, or your clears suddenly fall short, restring sooner — old string loses tension even if it never breaks.</p></details>
+<details><summary>Why do my clears keep going out?</summary><p>Usually the shuttle is too fast for the hall, or your tension dropped. Check the speed number first (warm hall, lower number), then your string age. Also test a fresh shuttle: a worn, fluffed shuttle slows down, so players over-hit the next new one.</p></details>
+<details><summary>Court shoes are not running shoes</summary><p>Badminton is sideways lunges, not straight lines. Running shoes roll over on a lunge and ankles pay for it. Court shoes have a flat, grippy gum sole and lateral support. It is the one upgrade that protects you, not just your game.</p></details>
+<details><summary>The serve rules people break</summary><p>The whole shuttle must be below 1.15 metres at contact, the racket shaft must point downwards, and you must hit the cork first. In doubles, partners may stand anywhere that does not block the receiver's view. A flick serve is legal — it just has to start like a low serve.</p></details>
+<details><summary>Warm up like you plan to stay uninjured</summary><p>Five minutes: light jog or skipping, leg swings, lunges, shoulder circles, then half-court clears building to full pace. Calves and Achilles tendons take the worst of badminton; cold ones tear. Stretch after, not before.</p></details>
+</section>
+
+<section class="card"><div class="eyebrow">Your data</div><h2>Kept on this device only</h2>
+<p class="help">Scores, kit, checklist and drill rounds live in this browser's local storage. Nothing is uploaded anywhere.</p>
+<button class="btn light" id="copySummary">Copy my summary</button>
+<button class="btn light" id="eraseBtn">Erase everything</button> <span id="eraseMsg"></span>
+</section>
+</div></div>
+<footer>ShuttleKit · built for club nights · tension and shuttle-speed advice is a starting point, not a substitute for your stringer or coach.</footer>
+</main>
+<div id="coach" hidden><strong id="coachTitle"></strong><p id="coachText" style="margin:6px 0 0"></p><button id="coachBtn">Next</button></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var KEY="shuttlekit_v1";
+var seed={seen:false,coachDone:false,nameA:"You",nameB:"Partner",history:[
+ {a:"You",b:"Partner",games:"21–17, 19–21, 21–15",winner:"You",date:"2026-12-21",sample:true},
+ {a:"You",b:"Arun",games:"18–21, 21–19, 17–21",winner:"Arun",date:"2026-12-24",sample:true},
+ {a:"You",b:"Partner",games:"21–12, 21–16",winner:"You",date:"2026-12-27",sample:true}],
+kit:[
+ {name:"Carbon racket 4U",price:3499,note:"Strung at 24 lbs",sample:true},
+ {name:"Feather shuttles, tube of 12",price:1200,note:"Speed 76",sample:true},
+ {name:"Court shoes",price:2799,note:"Gum sole, non-marking",sample:true},
+ {name:"Overgrips (3-pack)",price:299,note:"Replace monthly",sample:true}],
+checks:{},rounds:0,bestQuiz:null,level:"intermediate",style:"balanced",lastStrung:""};
+var S;
+try{S=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(seed))}catch(e){S=JSON.parse(JSON.stringify(seed))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function fmt(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* intro + coach */
+var intro=$("intro");
+function hideIntro(){intro.classList.add("gone");S.seen=true;save();setTimeout(function(){intro.style.display="none";maybeCoach()},650)}
+intro.addEventListener("click",hideIntro);
+if(S.seen){intro.querySelector(".bar i").style.animationDuration=".7s";setTimeout(hideIntro,800)}else{setTimeout(hideIntro,3600)}
+var coachSteps=[["Score from the rail","The dark scoreboard stays beside you. Tap who won each rally — it handles win-by-2, the 30 cap and who serves."],
+["String it right","Racket lab turns your level and style into a tension to ask for, plus when to restring."],
+["Split the bill","Court split adds court hire and shuttles used, then rounds up per player. Copy it straight to your group chat."]];
+var coachI=0;
+function maybeCoach(){if(S.coachDone)return;$("coach").hidden=false;showCoach()}
+function showCoach(){$("coachTitle").textContent=coachSteps[coachI][0];$("coachText").textContent=coachSteps[coachI][1];$("coachBtn").textContent=coachI===2?"Got it":"Next ("+(coachI+1)+"/3)"}
+$("coachBtn").addEventListener("click",function(){coachI++;if(coachI>2){$("coach").hidden=true;S.coachDone=true;save()}else showCoach()});
+
+/* scorer */
+var M={a:0,b:0,ga:0,gb:0,game:1,serve:"A",over:false,games:[],stack:[]};
+function names(){return[$("nameA").value.trim()||"Player A",$("nameB").value.trim()||"Player B"]}
+function gameWon(x,y){return (x>=21&&x-y>=2)||x===30}
+function renderScore(){var n=names();
+ $("scoreA").textContent=M.a;$("scoreB").textContent=M.b;
+ $("labelA").textContent=n[0];$("labelB").textContent=n[1];$("btnA").textContent=n[0];$("btnB").textContent=n[1];
+ $("gameLine").textContent=(M.over?"Match over":"Game "+M.game)+" · games "+M.ga+"–"+M.gb+(M.games.length?" · "+M.games.join(", "):"");
+ $("serveLine").textContent=M.over?("Winner: "+(M.ga>M.gb?n[0]:n[1])):("Serve: "+(M.serve==="A"?n[0]:n[1]));
+}
+function point(who){if(M.over)return;M.stack.push(JSON.stringify({a:M.a,b:M.b,ga:M.ga,gb:M.gb,game:M.game,serve:M.serve,over:M.over,games:M.games.slice()}));
+ if(who==="A")M.a++;else M.b++;M.serve=who;
+ if(gameWon(M.a,M.b)||gameWon(M.b,M.a)){
+   M.games.push(M.a+"–"+M.b);if(M.a>M.b)M.ga++;else M.gb++;
+   if(M.ga===2||M.gb===2){M.over=true;$("matchMsg").textContent="Match finished "+M.games.join(", ")+". Tap Log result to save it."}
+   else{M.game++;M.a=0;M.b=0;$("matchMsg").textContent="Game to "+(M.ga>M.gb||M.games[M.games.length-1].split("–")[0]>M.games[M.games.length-1].split("–")[1]?names()[0]:names()[1])+". Change ends, new game."}
+ }
+ renderScore()}
+$("pointA").addEventListener("click",function(){point("A")});
+$("pointB").addEventListener("click",function(){point("B")});
+$("undoBtn").addEventListener("click",function(){if(M.stack.length){var st=M.stack;M=JSON.parse(st.pop());M.stack=st;$("matchMsg").textContent="";renderScore()}});
+$("resetMatch").addEventListener("click",function(){M={a:0,b:0,ga:0,gb:0,game:1,serve:"A",over:false,games:[],stack:[]};$("matchMsg").textContent="";renderScore()});
+$("nameA").value=S.nameA;$("nameB").value=S.nameB;
+["nameA","nameB"].forEach(function(id){$(id).addEventListener("input",function(){S.nameA=$("nameA").value;S.nameB=$("nameB").value;save();renderScore()})});
+$("logMatch").addEventListener("click",function(){
+ if(!M.over){$("matchMsg").textContent="Finish the match first — someone needs two games.";return}
+ var n=names();S.history.unshift({a:n[0],b:n[1],games:M.games.join(", "),winner:M.ga>M.gb?n[0]:n[1],date:new Date().toISOString().slice(0,10)});
+ save();renderHistory();$("matchMsg").textContent="Saved to recent results.";});
+function renderHistory(){
+ $("history").innerHTML=S.history.slice(0,5).map(function(h){
+  return '<div class="item" style="border-color:#4a3220"><div>'+esc(h.a)+" vs "+esc(h.b)+"<small style='color:#c9a877'>"+esc(h.games)+" · "+esc(h.date)+(h.sample?" · sample":"")+"</small></div><strong>"+esc(h.winner)+"</strong></div>"}).join("")||'<p class="hint">No matches yet.</p>';
+ $("statMatches").textContent=S.history.length;
+ $("statWins").textContent=S.history.filter(function(h){return h.winner===h.a}).length;
+}
+
+/* racket lab */
+var LEVELS={beginner:[20,22],intermediate:[23,25],advanced:[26,28],pro:[29,32]};
+var WEIGHT={beginner:["5U · 75–79 g","Light and forgiving while your swing is still forming."],
+ intermediate:["4U · 80–84 g","The club standard — quick in defence, enough mass to clear."],
+ advanced:["4U · 80–84 g","Stay 4U unless your shoulder is strong and technique clean; then try 3U."],
+ pro:["3U · 85–89 g","Extra mass for power, if your arm and timing can handle it all match."]};
+function renderLab(){
+ var base=LEVELS[S.level].slice();
+ if(S.style==="control"){base[0]+=1;base[1]+=1}
+ if(S.style==="power"){base[0]-=1;base[1]-=1}
+ var sweet=Math.round((base[0]+base[1])/2);
+ var frameMax=parseFloat($("frameMax").value)||30;
+ var warn=sweet>frameMax;
+ $("tensionOut").textContent=sweet+" lbs";
+ $("tensionRange").textContent="Sweet range "+base[0]+"–"+base[1]+" lbs for a "+S.level+", "+S.style+" game";
+ $("tensionNote").textContent=warn?("Careful: that is above your frame's printed maximum of "+frameMax+" lbs. String at "+frameMax+" lbs or less — frames crack, and warranties do not cover it."):
+  (S.style==="power"?"Lower end of the range: more trampoline, easier clears, kinder elbow.":
+   S.style==="control"?"Higher end of the range: crisper net shots and drives, smaller sweet spot.":"Middle of the range: the honest all-round choice.");
+ $("weightOut").textContent=WEIGHT[S.level][0];$("weightNote").textContent=WEIGHT[S.level][1];
+ var bal=S.style==="power"?["Head-heavy","Weight in the head adds smash and clear power; slower in fast defence."]:
+  S.style==="control"?["Head-light","Fast hands for drives and net kills; you supply the power."]:
+  ["Even balance","Does everything decently — right for most club players."];
+ $("balanceOut").textContent=bal[0];$("balanceNote").textContent=bal[1];
+ var sessions=Math.max(1,parseFloat($("sessions").value)||3);
+ var weeks=Math.round(52/sessions);
+ var ls=$("lastStrung").value;
+ if(ls){var d=new Date(ls+"T00:00:00");d.setDate(d.getDate()+weeks*7);
+  $("restringOut").textContent="Restring about every "+weeks+" weeks at "+sessions+" sessions a week — next due around "+d.toDateString()+".";}
+ else{$("restringOut").textContent="At "+sessions+" sessions a week, restring about every "+weeks+" weeks. Add your last stringing date to see the due date."}
+ document.querySelectorAll("#levelChips .chip").forEach(function(c){c.classList.toggle("on",c.dataset.level===S.level)});
+ document.querySelectorAll("#styleChips .chip").forEach(function(c){c.classList.toggle("on",c.dataset.style===S.style)});
+}
+$("levelChips").addEventListener("click",function(e){if(e.target.dataset.level){S.level=e.target.dataset.level;save();renderLab()}});
+$("styleChips").addEventListener("click",function(e){if(e.target.dataset.style){S.style=e.target.dataset.style;save();renderLab()}});
+["frameMax","sessions"].forEach(function(id){$(id).addEventListener("input",renderLab)});
+$("lastStrung").value=S.lastStrung||"";
+$("lastStrung").addEventListener("input",function(){S.lastStrung=$("lastStrung").value;save();renderLab()});
+
+/* shuttle speed */
+function renderSpeed(){
+ var t=parseFloat($("temp").value),a=parseFloat($("alt").value);
+ $("tempVal").textContent=t;$("altVal").textContent=a;
+ var speed=77;
+ if(t>=32)speed-=2;else if(t>=28)speed-=1;else if(t<=6)speed+=2;else if(t<=12)speed+=1;
+ if(a>1200)speed-=2;else if(a>600)speed-=1;
+ speed=Math.max(75,Math.min(79,speed));
+ $("speedOut").textContent=speed;
+ $("speedNote").textContent="At "+t+"°C and "+a+" m, start with speed "+speed+". Test: a full underarm clear should land between the back tramlines — long means drop a number, short means go up one.";
+}
+$("temp").addEventListener("input",renderSpeed);$("alt").addEventListener("input",renderSpeed);
+document.querySelectorAll("[data-city]").forEach(function(c){c.addEventListener("click",function(){$("temp").value=c.dataset.t;$("alt").value=c.dataset.a;renderSpeed()})});
+
+/* split */
+function splitCalc(){
+ var rate=parseFloat($("courtRate").value)||0,h=parseFloat($("hours").value)||0,
+ p=Math.max(1,parseInt($("players").value)||1),used=parseFloat($("shuttlesUsed").value)||0,
+ tube=parseFloat($("tubePrice").value)||0;
+ var court=rate*h,shuttleCost=used*(tube/12),total=court+shuttleCost,per=Math.ceil(total/p);
+ return{court:court,shuttleCost:shuttleCost,total:total,per:per,p:p,h:h,used:used};
+}
+function renderSplit(){var r=splitCalc();
+ $("perHead").textContent=fmt(r.per);
+ $("splitDetail").textContent="Court "+fmt(r.court)+" ("+r.h+" h) + shuttles "+fmt(r.shuttleCost)+" ("+r.used+" used) = "+fmt(r.total)+" ÷ "+r.p+" players.";
+}
+["courtRate","hours","players","shuttlesUsed","tubePrice"].forEach(function(id){$(id).addEventListener("input",renderSplit)});
+function copyText(txt,msgEl){function done(){$("copyMsg").textContent=msgEl}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){done()})}else{done()}}
+$("copySplit").addEventListener("click",function(){var r=splitCalc();
+ copyText("Badminton split: court "+fmt(r.court)+" + shuttles "+fmt(r.shuttleCost)+" = "+fmt(r.total)+" ÷ "+r.p+" = "+fmt(r.per)+" each. Please GPay when you can.","Copied — paste it in the group chat.")});
+
+/* kit */
+function renderKit(){
+ var total=S.kit.reduce(function(s,k){return s+k.price},0);
+ $("kitList").innerHTML=S.kit.map(function(k,i){
+  return '<div class="item"><div>'+esc(k.name)+"<small>"+esc(k.note||"")+(k.sample?" · sample":"")+'</small></div><div><strong>'+fmt(k.price)+'</strong> <button class="del" data-del="'+i+'" aria-label="Remove item">Remove</button></div></div>'}).join("")||'<p class="help">Bag is empty. Add your first item below.</p>';
+ $("kitTotal").textContent=fmt(total);$("statKit").textContent=fmt(total);
+ $("kitCount").textContent=S.kit.length+(S.kit.length===1?" item":" items");
+}
+$("kitList").addEventListener("click",function(e){var i=e.target.dataset.del;if(i!==undefined){S.kit.splice(+i,1);save();renderKit()}});
+$("addKit").addEventListener("click",function(){
+ var name=$("kitName").value.trim(),price=parseFloat($("kitPrice").value);
+ if(!name||!(price>=0)){$("kitName").focus();return}
+ S.kit.push({name:name,price:price,note:"Added "+new Date().toISOString().slice(0,10)});save();renderKit();
+ $("kitName").value="";$("kitPrice").value="";});
+$("removeSamples").addEventListener("click",function(){S.kit=S.kit.filter(function(k){return!k.sample});S.history=S.history.filter(function(h){return!h.sample});save();renderKit();renderHistory()});
+
+/* drills + timer */
+var DRILLS=[["Six-corner shadow","Lunge to each corner in turn, racket up, recover to base every time."],
+["Split-step hops","Small two-foot hop, land ready, repeat. Quiet feet, soft knees."],
+["Wall drives","Stand 2 m from a wall, drive flat and fast, keep the racket in front."],
+["Net tumble taps","Tap the shuttle just over an imaginary tape, spin it, catch soft hands."],
+["Clear-and-drop shadow","Full overhead swing, then rush in for the net. Sell the same preparation."],
+["Defence stance holds","Low stance, racket out front, shuffle side to side without crossing feet."]];
+var drillI=0,timer=null,left=60;
+$("drillGrid").innerHTML=DRILLS.map(function(d,i){return '<button class="drill'+(i===0?" on":"")+'" data-drill="'+i+'"><strong>'+d[0]+"</strong><br><small>"+d[1]+"</small></button>"}).join("");
+$("drillGrid").addEventListener("click",function(e){var b=e.target.closest("[data-drill]");if(!b)return;drillI=+b.dataset.drill;
+ document.querySelectorAll(".drill").forEach(function(x,i){x.classList.toggle("on",i===drillI)});$("drillName").textContent=DRILLS[drillI][0]});
+function showTimer(){$("timerOut").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
+$("timerBtn").addEventListener("click",function(){
+ if(timer){clearInterval(timer);timer=null;$("timerBtn").textContent="Resume minute";return}
+ $("timerBtn").textContent="Pause";
+ timer=setInterval(function(){left--;showTimer();
+  if(left<=0){clearInterval(timer);timer=null;left=60;showTimer();S.rounds++;save();renderRounds();$("timerBtn").textContent="Start another minute"}},1000);});
+$("timerReset").addEventListener("click",function(){if(timer)clearInterval(timer);timer=null;left=60;showTimer();$("timerBtn").textContent="Start minute"});
+function renderRounds(){$("roundsOut").textContent=S.rounds;$("statRounds").textContent=S.rounds}
+
+/* checklist */
+var CHECKS=["Racket (and a spare if you have one)","Court shoes — gum sole, not running shoes","Shuttles: right speed for the hall","Water bottle, filled","Towel and a dry t-shirt","Overgrip if yours is peeling","Court booking confirmed, split amount ready","Five-minute warm-up planned, not skipped"];
+function renderChecks(){
+ $("checkList").innerHTML=CHECKS.map(function(c,i){
+  return '<label class="check"><input type="checkbox" data-check="'+i+'"'+(S.checks[i]?" checked":"")+"><span>"+c+"</span></label>"}).join("");
+ var done=CHECKS.filter(function(_,i){return S.checks[i]}).length;
+ $("checkBar").style.width=Math.round(done/CHECKS.length*100)+"%";
+ $("checkMsg").textContent=done+" of "+CHECKS.length+" packed"+(done===CHECKS.length?" — bag ready. See you on court.":".");
+}
+$("checkList").addEventListener("change",function(e){var i=e.target.dataset.check;if(i!==undefined){S.checks[i]=e.target.checked;save();renderChecks()}});
+
+/* quiz */
+var QUIZ=[["At 20–20, what wins the game?",["Next point wins","Two clear points, cap 30","First to 25"],1,"Win by two from 20-all, and 30 wins outright at 29-all."],
+["The shuttle must be struck below what height on serve?",["Waist height","1.15 metres","Shoulder height"],1,"The fixed 1.15 m service height replaced the old waist rule."],
+["You win a rally while receiving. What happens?",["Same server serves again","You serve next, from the box matching your score","A let is played"],1,"Rally scoring: the winner of the rally serves next. Even score, right box; odd, left."],
+["A shuttle lands on the back tramline in singles. Call?",["Out","In","Let"],1,"Lines are in. In singles the back boundary is the outer back line; the doubles service line is the inner one."],
+["Your racket touches the net during a rally, shuttle still live.",["Play on","Fault — point to opponents","Let"],1,"Touching the net with racket or body while the shuttle is in play is a fault."],
+["Interval in a game is taken when the leading score reaches…",["11","15","Only between games"],0,"A 60-second interval at 11, plus two minutes between games."]];
+var qi=-1,qScore=0;
+function quizShow(){
+ if(qi<0){$("quizBox").innerHTML="";return}
+ if(qi>=QUIZ.length){$("quizBox").innerHTML="<p><strong>You scored "+qScore+" of "+QUIZ.length+".</strong> "+(qScore>=5?"Club umpire material.":qScore>=3?"Solid — the tramlines hold no fear for you.":"The guides above will sort the arguments.")+"</p>";
+  if(S.bestQuiz===null||qScore>S.bestQuiz){S.bestQuiz=qScore;save()}
+  $("quizScore").textContent="Best score on this device: "+S.bestQuiz+" of "+QUIZ.length+".";
+  $("quizNext").textContent="Play again";qi=-2;return}
+ var q=QUIZ[qi];
+ $("quizBox").innerHTML="<p><strong>Q"+(qi+1)+". "+q[0]+"</strong></p>"+q[1].map(function(o,i){
+  return '<p><button class="chip" data-ans="'+i+'">'+o+"</button></p>"}).join("")+'<p id="quizWhy" class="help"></p>';
+ $("quizNext").textContent="Skip question";
+}
+$("quizBox").addEventListener("click",function(e){var i=e.target.dataset.ans;if(i===undefined||qi<0||qi>=QUIZ.length)return;
+ var q=QUIZ[qi],right=+i===q[2];if(right)qScore++;
+ $("quizWhy").textContent=(right?"Correct. ":"Not quite. ")+q[3];
+ document.querySelectorAll("[data-ans]").forEach(function(b){b.disabled=true;if(+b.dataset.ans===q[2])b.classList.add("on")});
+ $("quizNext").textContent=qi===QUIZ.length-1?"See my score":"Next question";});
+$("quizNext").addEventListener("click",function(){if(qi===-1||qi===-2){qi=0;qScore=0}else{qi++}quizShow()});
+if(S.bestQuiz!==null)$("quizScore").textContent="Best score on this device: "+S.bestQuiz+" of "+QUIZ.length+".";
+
+/* summary + erase */
+$("copySummary").addEventListener("click",function(){
+ var total=S.kit.reduce(function(s,k){return s+k.price},0);
+ copyText("ShuttleKit summary: "+S.history.length+" matches logged, kit bag "+fmt(total)+", "+S.rounds+" drill rounds, tension "+$("tensionOut").textContent+", shuttle speed "+$("speedOut").textContent+".","Summary copied.");});
+var armed=false;
+$("eraseBtn").addEventListener("click",function(){
+ if(!armed){armed=true;$("eraseBtn").textContent="Tap again to erase everything";return}
+ try{localStorage.removeItem(KEY)}catch(e){}
+ S=JSON.parse(JSON.stringify(seed));S.seen=true;S.coachDone=true;save();
+ $("nameA").value=S.nameA;$("nameB").value=S.nameB;$("lastStrung").value="";
+ renderHistory();renderKit();renderChecks();renderRounds();renderLab();renderScore();
+ armed=false;$("eraseBtn").textContent="Erase everything";$("eraseMsg").textContent="Erased. Fresh bag, fresh season.";});
+
+renderScore();renderHistory();renderLab();renderSpeed();renderSplit();renderKit();renderChecks();renderRounds();showTimer();
+</script></body></html>
